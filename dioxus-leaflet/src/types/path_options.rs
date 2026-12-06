@@ -50,6 +50,10 @@ pub struct PathOptions {
     pub fill_color: Color,
 
     pub fill_opacity: f32,
+
+    /// A CSS class name on the SVG path. Leaflet sets it only when it makes the path, thus a later change has no effect.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub class_name: Option<String>,
 }
 
 impl Default for PathOptions {
@@ -64,6 +68,7 @@ impl Default for PathOptions {
             fill: true,
             fill_color: Color::from_rgb8(0x33, 0x88, 0xff),
             fill_opacity: 0.2,
+            class_name: None,
         }
     }
 }

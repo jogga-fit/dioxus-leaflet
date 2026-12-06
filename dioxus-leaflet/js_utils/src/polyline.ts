@@ -21,7 +21,7 @@ export async function update_polyline(map_id: Id, polyline_id: Id, coordinates: 
     let line = _lines.get(polyline_id);
     if (!line || !map.hasLayer(line)) {
         line?.remove();
-        line = l.polyline([]).addTo(map);
+        line = l.polyline([], options).addTo(map);
     }
     _lines.set(polyline_id, line);
 

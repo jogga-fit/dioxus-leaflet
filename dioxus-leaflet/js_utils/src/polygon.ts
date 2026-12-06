@@ -21,7 +21,7 @@ export async function update_polygon(map_id: Id, polygon_id: Id, coordinates: L.
     let gon = _gons.get(polygon_id);
     if (!gon || !map.hasLayer(gon)) {
         gon?.remove();
-        gon = l.polygon([]).addTo(map);
+        gon = l.polygon([], options).addTo(map);
     }
     _gons.set(polygon_id, gon);
 
