@@ -69,7 +69,8 @@ export async function update_map(map_id: Id, initial_position: MapPosition, opti
         touchZoom: options.touch_zoom,
         dragging: options.dragging,
         keyboard: options.keyboard,
-        attributionControl: options.attribution_control
+        attributionControl: options.attribution_control,
+        zoomSnap: options.zoom_snap
     });
 
     map.setView(initial_position.coordinates, initial_position.zoom);

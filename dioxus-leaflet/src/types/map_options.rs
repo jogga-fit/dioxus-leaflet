@@ -54,6 +54,8 @@ pub struct MapOptions {
     pub dragging: bool,
     pub keyboard: bool,
     pub attribution_control: bool,
+    /// The zoom levels are multiples of this value. With a fraction, `fit_bounds` fills the map closer.
+    pub zoom_snap: f64,
     pub tile_layer: TileLayer,
     pub leaflet_resources: LeafletResources,
     pub fit_bounds: Option<MapFitBounds>,
@@ -69,6 +71,7 @@ impl Default for MapOptions {
             dragging: true,
             keyboard: true,
             attribution_control: true,
+            zoom_snap: 1.0,
             tile_layer: TileLayer::default(),
             leaflet_resources: LeafletResources::default(),
             fit_bounds: None,
@@ -87,6 +90,7 @@ impl MapOptions {
             dragging: false,
             keyboard: false,
             attribution_control: false,
+            zoom_snap: 1.0,
             tile_layer: TileLayer::default(),
             leaflet_resources: LeafletResources::default(),
             fit_bounds: None,
@@ -125,6 +129,11 @@ impl MapOptions {
 
     pub fn with_attribution_control(mut self, enabled: bool) -> Self {
         self.attribution_control = enabled;
+        self
+    }
+
+    pub fn with_zoom_snap(mut self, snap: f64) -> Self {
+        self.zoom_snap = snap;
         self
     }
 

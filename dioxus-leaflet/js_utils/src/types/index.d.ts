@@ -53,6 +53,7 @@ export interface MapOptions {
     dragging?: boolean,
     keyboard?: boolean,
     attribution_control?: boolean,
+    zoom_snap?: number,
     tile_layer: TileLayer,
     fit_bounds?: MapFitBounds | null,
 }
