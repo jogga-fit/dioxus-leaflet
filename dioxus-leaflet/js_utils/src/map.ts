@@ -70,18 +70,37 @@ export async function update_map(map_id: Id, initial_position: MapPosition, opti
         dragging: options.dragging,
         keyboard: options.keyboard,
         attributionControl: options.attribution_control,
-        zoomSnap: options.zoom_snap
+        zoomSnap: options.zoom_snap,
+        // A tile shows at once. With a fade, a map that shows at `dioxus-leaflet-ready` is still pale.
+        fadeAnimation: false
     });
 
-    map.setView(initial_position.coordinates, initial_position.zoom);
+    // Fit the bounds before the first tiles load. A view that changes after the start cancels
+    // its first tiles, and a cancelled tile does not go into the cache of the browser.
+    const fit = options.fit_bounds;
+    const bounds = fit ? l.latLngBounds(fit.bounds.south_west, fit.bounds.north_east) : null;
+    const fitBounds = () => {
+        const size = map.getSize();
+        const ok = bounds !== null && bounds.isValid() && size.x > 0 && size.y > 0;
+        if (ok) {
+            map.fitBounds(bounds, toFitBoundsOptions(fit!.options));
+        }
+        return ok;
+    };
+    if (!fitBounds()) {
+        map.setView(initial_position.coordinates, initial_position.zoom);
+    }
 
     // With a flavor, protomaps-leaflet paints vector tiles.
     const tl = options.tile_layer;
     const common = { attribution: tl.attribution, minZoom: tl.min_zoom, maxZoom: tl.max_zoom };
-    (tl.flavor
+    const layer: L.GridLayer = tl.flavor
         ? (await global<any>("protomapsL")).leafletLayer({ ...common, url: tl.url, flavor: tl.flavor, lang: "en" })
-        : l.tileLayer(tl.url, { ...common, subdomains: tl.subdomains })
-    ).addTo(map);
+        : l.tileLayer(tl.url, { ...common, subdomains: tl.subdomains });
+    // The class `dioxus-leaflet-ready` marks a map whose first tiles are drawn. A page can hide the
+    // map until then. Leaflet also fires `load` after tiles that failed.
+    layer.once("load", () => map.getContainer().classList.add("dioxus-leaflet-ready"));
+    layer.addTo(map);
 
     _maps.set(map_id, map);
 
@@ -93,21 +112,16 @@ export async function update_map(map_id: Id, initial_position: MapPosition, opti
         _promises.delete(map_id);
     }
 
-    // Leaflet must measure the container again, or the map does not show correctly.
+    // Measure the container again: its size can change after the start. Fit again only then.
     await wait(100);
     // The page removed the map during the wait.
     if (_maps.get(map_id) !== map) {
         return;
     }
+    const before = map.getSize();
     map.invalidateSize();
-
-    const fit = options.fit_bounds;
-    if (fit) {
-        const bounds = l.latLngBounds(fit.bounds.south_west, fit.bounds.north_east);
-        const size = map.getSize();
-        if (bounds.isValid() && size.x > 0 && size.y > 0) {
-            map.fitBounds(bounds, toFitBoundsOptions(fit.options));
-        }
+    if (!before.equals(map.getSize()) || before.x === 0 || before.y === 0) {
+        fitBounds();
     }
 }
 
